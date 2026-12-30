@@ -15,8 +15,8 @@ export function DoneScreen() {
           <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <Check className="size-8" strokeWidth={3} />
           </span>
-          <h2 className="mt-5 text-2xl font-bold">정기 근무표 {verb} 완료</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">정기 근무표가 {verb}됐어요.</p>
+          <h2 className="mt-5 text-2xl font-bold">정기 근무일정 {verb} 완료</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">정기 근무일정이 {verb}됐어요.</p>
         </div>
         <div className="mt-8">{state.saved && <ScheduleSummary schedule={state.saved} />}</div>
         <div className="mt-4 flex items-start gap-3 rounded-xl bg-muted p-4 text-sm leading-relaxed">
@@ -26,7 +26,7 @@ export function DoneScreen() {
       </Body>
       <BottomBar>
         <Button size="lg" className="w-full" onClick={() => reset(["home", "calendar"])}>
-          근무표 확인하기
+          근무일정 확인하기
         </Button>
         <Button size="lg" variant="outline" className="mt-2 w-full" onClick={() => reset(["home"])}>
           홈으로 돌아가기

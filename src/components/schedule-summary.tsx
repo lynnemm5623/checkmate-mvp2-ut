@@ -1,10 +1,10 @@
 import { formatShift, hoursText, shiftOf, weekMinutes, type Schedule } from "@/data"
 
-// 등록된 근무표 요약 (완료 화면, 등록 후 관리 화면)
+// 등록된 근무일정 요약 (완료 화면, 등록 후 관리 화면)
 export function ScheduleSummary({ schedule }: { schedule: Schedule }) {
   return (
     <section className="rounded-xl border p-4">
-      <h3 className="text-sm font-semibold">등록된 정기 근무표</h3>
+      <h3 className="text-sm font-semibold">등록된 정기 근무일정</h3>
       <dl className="mt-3 space-y-2.5 text-sm">
         {schedule.days.map((d) => (
           <div key={d} className="flex justify-between gap-4">

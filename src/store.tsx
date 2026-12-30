@@ -5,9 +5,9 @@ export type Screen = "home" | "manage" | "regular" | "setup" | "confirm" | "done
 
 interface AppState {
   stack: Screen[]
-  draft: Schedule // 입력 중인 근무표. 화면을 오가도 유지되고 새로고침하면 초기화
-  saved: Schedule | null // 등록된 근무표
-  updated: boolean // 이미 등록된 근무표를 수정해 저장했는지
+  draft: Schedule // 입력 중인 근무일정. 화면을 오가도 유지되고 새로고침하면 초기화
+  saved: Schedule | null // 등록된 근무일정
+  updated: boolean // 이미 등록된 근무일정을 수정해 저장했는지
   focusDay: Day | null // 확인 화면에서 수정하러 온 요일
 }
 

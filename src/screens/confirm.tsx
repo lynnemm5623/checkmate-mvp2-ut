@@ -18,7 +18,7 @@ export function ConfirmScreen() {
   ]
   return (
     <>
-      <AppBar title="정기 근무표 확인" onBack={back} />
+      <AppBar title="정기 근무일정 확인" onBack={back} />
       <Body className="pt-2">
         <h2 className="text-xl leading-snug font-bold">이 내용으로 저장할까요?</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">저장하면 매주 같은 요일과 시간에 근무가 등록돼요.</p>
@@ -48,7 +48,7 @@ export function ConfirmScreen() {
       </Body>
       <BottomBar>
         <Button size="lg" className="w-full" onClick={save}>
-          정기 근무표 저장하기
+          정기 근무일정 저장하기
         </Button>
       </BottomBar>
     </>

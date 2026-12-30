@@ -66,7 +66,7 @@ export function HomeScreen() {
             <p className="text-sm leading-relaxed text-muted-foreground">
               {saved
                 ? `매주 ${saved.days.join(" · ")} 근무 · 주 ${hoursText(weekMinutes(saved))}`
-                : "아직 정기 근무표가 등록되지 않았어요."}
+                : "아직 정기 근무일정이 등록되지 않았어요."}
             </p>
             <Button size="lg" className="mt-4 w-full" onClick={() => go("manage")}>
               근무 일정 관리
