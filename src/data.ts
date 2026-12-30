@@ -21,6 +21,9 @@ export const EMPTY_SCHEDULE: Schedule = { days: [], shifts: {} }
 // 이미 등록된 근로조건(더미). 근무 요일·시간은 과업의 힌트가 되므로 두지 않는다.
 export const WORKPLACE = { name: "카페 소소한하루", wage: 10320 }
 
+// 실제 근무 기록 존재 여부. MVP2에는 근무 기록 기능이 없어 항상 없음
+export const HAS_WORK_RECORDS: boolean = false
+
 // 참가자마다 같은 화면을 보도록 앱 속 오늘을 2027년 1월 4일(월)로 고정
 export const TODAY = new Date(2027, 0, 4)
 

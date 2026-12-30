@@ -1,9 +1,9 @@
-import { CalendarDays, ChevronRight, Clock, Wallet } from "lucide-react"
+import { CalendarDays, ChevronRight, ClipboardCheck, Clock, Wallet } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Body } from "@/components/shell"
 import { BottomNav } from "@/components/bottom-nav"
 import { useStore } from "@/store"
-import { TODAY, WORKPLACE, dateText, formatShift, hoursText, monthSummary, shiftOn, weekMinutes, won } from "@/data"
+import { HAS_WORK_RECORDS, TODAY, WORKPLACE, dateText, formatShift, hoursText, monthSummary, shiftOn, weekMinutes, won } from "@/data"
 
 export function HomeScreen() {
   const { state, go } = useStore()
@@ -75,6 +75,20 @@ export function HomeScreen() {
             </CardContent>
           </Card>
         </button>
+
+        {/* 근무일정 등록 여부와 관계없이 표시. 상세 화면은 MVP2 범위 밖이라 화살표와 터치 이동을 두지 않는다 */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <ClipboardCheck className="size-4" /> 급여 사전점검
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              {HAS_WORK_RECORDS ? "근로조건과 근무 기록을 점검해요." : "등록된 근로조건을 점검해요."}
+            </p>
+          </CardContent>
+        </Card>
       </Body>
       <BottomNav active="홈" />
     </>
