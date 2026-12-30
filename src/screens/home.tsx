@@ -1,5 +1,4 @@
-import { CalendarDays, Clock, Wallet } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { CalendarDays, ChevronRight, Clock, Wallet } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Body } from "@/components/shell"
 import { BottomNav } from "@/components/bottom-nav"
@@ -49,30 +48,33 @@ export function HomeScreen() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className={`text-3xl font-bold tracking-tight ${month ? "" : "text-neutral-300"}`}>{month ? won(month.pay) : "- 원"}</p>
+            <p className={`text-3xl font-bold tracking-tight ${month ? "" : "text-muted-foreground"}`}>{month ? won(month.pay) : "- 원"}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {month ? `근무 ${month.count}일 · ${hoursText(month.minutes)} 기준 (휴게시간 제외 전)` : "근무 일정이 있으면 표시돼요."}
+              {month ? `근무 ${month.count}일 · ${hoursText(month.minutes)} 기준 (휴게시간 제외 전)` : "근무 일정을 등록하면 표시돼요."}
             </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <CalendarDays className="size-4" /> 근무 일정
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {saved
-                ? `매주 ${saved.days.join(" · ")} 근무 · 주 ${hoursText(weekMinutes(saved))}`
-                : "아직 정기 근무일정이 등록되지 않았어요."}
-            </p>
-            <Button size="lg" className="mt-4 w-full" onClick={() => go("manage")}>
-              근무 일정 관리
-            </Button>
-          </CardContent>
-        </Card>
+        {/* 이동할 수 있는 카드만 화살표를 표시하고 카드 전체를 누를 수 있게 한다 */}
+        <button
+          type="button"
+          onClick={() => go("manage")}
+          className="group block w-full rounded-xl text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <Card className="transition-colors group-hover:bg-muted">
+            <CardHeader className="flex-row items-center justify-between">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <CalendarDays className="size-4" /> 근무 일정
+              </CardTitle>
+              <ChevronRight className="size-5 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                {saved ? `매주 ${saved.days.join(" · ")} 근무 · 주 ${hoursText(weekMinutes(saved))}` : "등록된 근무 일정이 없어요."}
+              </p>
+            </CardContent>
+          </Card>
+        </button>
       </Body>
       <BottomNav active="홈" />
     </>

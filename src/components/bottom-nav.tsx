@@ -6,7 +6,7 @@ export function BottomNav({ active }: { active: "홈" | "근무" }) {
   const soon = () => toast("지금은 사용할 수 없는 메뉴예요.")
   const items = [
     { icon: Home, label: "홈", onClick: () => reset(["home"]) },
-    { icon: ClipboardList, label: "근무", onClick: () => reset(["home", "calendar"]) },
+    { icon: ClipboardList, label: "근무", onClick: () => reset(["home", "manage"]) },
     { icon: Wallet, label: "급여", onClick: soon },
     { icon: User, label: "마이페이지", onClick: soon },
   ]
@@ -15,7 +15,7 @@ export function BottomNav({ active }: { active: "홈" | "근무" }) {
       {items.map(({ icon: Icon, label, onClick }) => (
         <button
           key={label}
-          onClick={() => label !== active && onClick()}
+          onClick={onClick}
           aria-current={label === active ? "page" : undefined}
           className={`flex h-12 flex-col items-center justify-center gap-1 text-[11px] ${label === active ? "font-semibold text-foreground" : "text-muted-foreground"}`}
         >

@@ -63,6 +63,13 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* 스크롤바는 숨기고 터치·마우스 휠 스크롤은 유지 (전체 화면 공통) */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
   html,
   body {
     @apply bg-neutral-100 text-foreground font-sans antialiased;
