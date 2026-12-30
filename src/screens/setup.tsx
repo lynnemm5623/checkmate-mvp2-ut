@@ -1,5 +1,5 @@
 import * as React from "react"
-import { AlertCircle, Copy } from "lucide-react"
+import { AlertCircle, Copy, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -21,7 +21,7 @@ function DayPicker({ options, value, onChange, label }: { options: Day[]; value:
 }
 
 export function SetupScreen() {
-  const { state, back, go, setDays, patchShift } = useStore()
+  const { state, back, go, setDays, patchShift, restoreDay, toast, dismissToast } = useStore()
   const { draft, focusDay } = state
   const [submitted, setSubmitted] = React.useState(false)
   const cards = React.useRef<Partial<Record<Day, HTMLElement | null>>>({})
@@ -31,6 +31,32 @@ export function SetupScreen() {
   React.useEffect(() => {
     if (focusDay) cards.current[focusDay]?.scrollIntoView({ block: "center" })
   }, [focusDay])
+
+  // 실행 취소를 기다리는 요일. 화면을 떠나면 토스트도 닫는다
+  const undoable = React.useRef<Day | null>(null)
+  const dismissRef = React.useRef(dismissToast)
+  React.useEffect(() => () => dismissRef.current(), [])
+
+  // 요일 버튼과 카드의 X가 함께 쓰는 선택 변경. 입력한 시간이 있던 요일을 빼면 실행 취소를 띄운다
+  const changeDays = (next: Day[]) => {
+    const removed = draft.days.find((d) => !next.includes(d))
+    setDays(next)
+    if (undoable.current && next.includes(undoable.current)) {
+      undoable.current = null
+      dismissToast()
+    }
+    if (!removed) return
+    const shift = shiftOf(draft, removed)
+    if (!shift.start && !shift.end) return
+    undoable.current = removed
+    toast(`${removed}요일 근무시간을 삭제했어요.`, {
+      label: "실행 취소",
+      onClick: () => {
+        undoable.current = null
+        restoreDay(removed, shift)
+      },
+    })
+  }
 
   // 누락은 다음을 눌렀을 때, 시각 순서 오류는 둘 다 입력한 즉시 알린다
   const errorOf = (d: Day) => {
@@ -49,12 +75,12 @@ export function SetupScreen() {
   return (
     <>
       <AppBar title="근무 요일 및 시간 설정" onBack={back} />
-      <Body className="pt-2">
+      <Body className="pt-1 pb-3">
         <div ref={top}>
           <h2 className="text-xl font-bold">근무 요일</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">매주 근무하는 요일을 모두 선택해 주세요.</p>
-          <div className="mt-4">
-            <DayPicker options={WEEKDAYS} value={draft.days} onChange={setDays} label="근무 요일" />
+          <p className="mt-1 text-sm text-muted-foreground">매주 근무하는 요일을 모두 선택해 주세요.</p>
+          <div className="mt-3">
+            <DayPicker options={WEEKDAYS} value={draft.days} onChange={changeDays} label="근무 요일" />
           </div>
           {submitted && !draft.days.length && (
             <p role="alert" className="mt-2 flex gap-1 text-sm text-destructive">
@@ -64,7 +90,7 @@ export function SetupScreen() {
           )}
         </div>
 
-        <div className="mt-8 flex min-h-9 items-center justify-between gap-2">
+        <div className="mt-5 flex min-h-9 items-center justify-between gap-2">
           <h2 className="text-xl font-bold">근무시간</h2>
           {draft.days.length > 1 && <BulkApply days={draft.days} onApply={patchShift} />}
         </div>
@@ -73,15 +99,23 @@ export function SetupScreen() {
             요일을 선택하면 시간을 입력할 수 있어요.
           </div>
         ) : (
-          <ul className="mt-3 space-y-3">
+          <ul className="mt-2 space-y-2">
             {draft.days.map((d) => {
               const s = shiftOf(draft, d)
               const min = shiftMinutes(s)
               return (
-                <li key={d} ref={(el) => { cards.current[d] = el }} className={`rounded-xl border p-4 pb-1.5 ${d === focusDay ? "border-primary" : ""}`}>
-                  <div className="mb-4 flex items-center justify-between">
-                    <h3 className="font-semibold">{d}요일</h3>
+                <li key={d} ref={(el) => { cards.current[d] = el }} className={`rounded-xl border px-3 ${d === focusDay ? "border-primary" : ""}`}>
+                  <div className="flex h-11 items-center">
+                    <h3 className="flex-1 font-semibold">{d}요일</h3>
                     {min > 0 && <span className="text-sm text-muted-foreground">{hoursText(min)}</span>}
+                    <button
+                      type="button"
+                      onClick={() => changeDays(draft.days.filter((x) => x !== d))}
+                      aria-label={`${d}요일 삭제`}
+                      className="-mr-3 flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X className="size-4" />
+                    </button>
                   </div>
                   <ShiftFields target={`${d}요일`} shift={s} error={errorOf(d)} onChange={(p) => patchShift([d], p)} />
                 </li>
@@ -101,7 +135,7 @@ export function SetupScreen() {
 
 function BulkApply({ days, onApply }: { days: Day[]; onApply: (days: Day[], shift: Shift) => void }) {
   const frame = React.useContext(FrameContext)
-  const { toast } = useStore()
+  const { toast, dismissToast } = useStore()
   const [open, setOpen] = React.useState(false)
   const [picked, setPicked] = React.useState<Day[]>([])
   const [shift, setShift] = React.useState<Shift>(EMPTY_SHIFT)
@@ -109,6 +143,7 @@ function BulkApply({ days, onApply }: { days: Day[]; onApply: (days: Day[], shif
   const error = submitted || (shift.start && shift.end) ? validateShift(shift) : null
 
   const start = () => {
+    dismissToast()
     setPicked([])
     setShift(EMPTY_SHIFT)
     setSubmitted(false)
@@ -125,12 +160,12 @@ function BulkApply({ days, onApply }: { days: Day[]; onApply: (days: Day[], shif
   return (
     <>
       <Button variant="outline" size="sm" className="h-9" onClick={start}>
-        <Copy /> 여러 요일에 같은 시간 적용
+        <Copy /> 시간 일괄 적용
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent container={frame}>
           <SheetHeader className="pr-12">
-            <SheetTitle>같은 시간 한 번에 적용</SheetTitle>
+            <SheetTitle>시간 일괄 적용</SheetTitle>
             <SheetDescription>선택한 요일의 근무시간이 아래 시간으로 바뀌어요.</SheetDescription>
           </SheetHeader>
           <div className="space-y-5 overflow-y-auto px-5 pt-2">

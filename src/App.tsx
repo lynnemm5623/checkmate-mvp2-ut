@@ -20,14 +20,14 @@ const SCREENS: Record<Screen, () => JSX.Element> = {
 }
 
 function Router() {
-  const { screen, state, toastMsg } = useStore()
+  const { screen, state, toastData, dismissToast } = useStore()
   const Current = SCREENS[screen]
   return (
     <>
       <div key={screen + state.stack.length} className="flex min-h-0 flex-1 flex-col animate-in fade-in-0 duration-200">
         <Current />
       </div>
-      <Toast msg={toastMsg} />
+      <Toast data={toastData} onDismiss={dismissToast} />
     </>
   )
 }

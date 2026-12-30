@@ -13,6 +13,11 @@ interface AppState {
 
 const initial: AppState = { stack: ["home"], draft: EMPTY_SCHEDULE, saved: null, updated: false, focusDay: null }
 
+export interface ToastData {
+  msg: string
+  action?: { label: string; onClick: () => void }
+}
+
 interface Store {
   state: AppState
   screen: Screen
@@ -24,8 +29,10 @@ interface Store {
   editDay: (d: Day | null) => void
   editSaved: () => void
   save: () => void
-  toast: (msg: string) => void
-  toastMsg: string | null
+  restoreDay: (d: Day, shift: Shift) => void
+  toast: (msg: string, action?: ToastData["action"]) => void
+  dismissToast: () => void
+  toastData: ToastData | null
 }
 
 const Ctx = React.createContext<Store | null>(null)
@@ -39,7 +46,7 @@ const pop = (s: AppState): AppState => ({
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = React.useState(initial)
-  const [toastMsg, setToast] = React.useState<string | null>(null)
+  const [toastData, setToast] = React.useState<ToastData | null>(null)
   const timer = React.useRef(0)
 
   // 휴대폰의 뒤로가기로 페이지를 벗어나 입력이 사라지지 않도록 앱 안에서 처리
@@ -63,11 +70,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const store: Store = {
     state,
     screen: state.stack[state.stack.length - 1],
-    toastMsg,
-    toast: (msg) => {
-      setToast(msg)
+    toastData,
+    toast: (msg, action) => {
+      setToast({ msg, action })
       window.clearTimeout(timer.current)
-      timer.current = window.setTimeout(() => setToast(null), 2200)
+      timer.current = window.setTimeout(() => setToast(null), action ? 5000 : 2200)
+    },
+    dismissToast: () => {
+      window.clearTimeout(timer.current)
+      setToast(null)
     },
     go: (sc) => setState((s) => ({ ...s, stack: [...s.stack, sc], focusDay: null })),
     back: () => setState(pop),
@@ -79,6 +90,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         for (const d of days) shifts[d] = { ...shiftOf(s.draft, d), ...patch }
         return { ...s, draft: { ...s.draft, shifts } }
       }),
+    // 삭제한 요일을 실행 취소로 되돌린다
+    restoreDay: (d, shift) =>
+      setState((s) => ({
+        ...s,
+        draft: { days: sortDays([...s.draft.days, d]), shifts: { ...s.draft.shifts, [d]: shift } },
+      })),
     // 확인 화면은 항상 설정 화면 다음에 오므로 한 단계 돌아가 수정한다
     editDay: (d) => setState((s) => ({ ...pop(s), focusDay: d })),
     editSaved: () => setState((s) => ({ ...s, draft: s.saved ?? s.draft, stack: [...s.stack, "setup"] })),

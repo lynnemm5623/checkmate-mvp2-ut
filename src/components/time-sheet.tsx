@@ -6,6 +6,7 @@ import WheelPicker, { type WheelColumn } from "@/components/ui/wheel-picker"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { FrameContext } from "@/components/shell"
+import { useStore } from "@/store"
 import { cn } from "@/lib/utils"
 
 // MVP1의 혼합형 시간 입력(숫자 직접 입력 + 휠 피커)을 바텀시트 하나로 모은 버전.
@@ -120,14 +121,18 @@ export function TimeButton({
   invalid?: boolean
 }) {
   const frame = React.useContext(FrameContext)
+  const { dismissToast } = useStore()
   const [open, setOpen] = React.useState(false)
   const id = React.useId()
   return (
-    <div className="space-y-2">
-      <span id={id} className="flex text-sm leading-none font-medium">{label}</span>
+    <div className="space-y-1.5">
+      <span id={id} className="flex text-xs leading-none font-medium text-muted-foreground">{label}</span>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          dismissToast() // 실행 취소 토스트가 바텀시트를 가리지 않도록
+          setOpen(true)
+        }}
         aria-label={`${target} ${label} ${value || "미입력"}`}
         className={cn(
           "flex h-11 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-base tabular-nums shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",

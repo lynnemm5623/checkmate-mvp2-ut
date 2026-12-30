@@ -1,6 +1,7 @@
 import * as React from "react"
 import { ChevronLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
+import type { ToastData } from "@/store"
 
 export const FrameContext = React.createContext<HTMLElement | null>(null)
 
@@ -64,16 +65,31 @@ export function BottomBar({ children }: { children: React.ReactNode }) {
   return <div className="shrink-0 border-t bg-background px-5 pt-3 pb-6">{children}</div>
 }
 
-export function Toast({ msg }: { msg: string | null }) {
+export function Toast({ data, onDismiss }: { data: ToastData | null; onDismiss: () => void }) {
   return (
     <div
       aria-live="polite"
       className={cn(
         "pointer-events-none absolute inset-x-5 bottom-28 z-[60] flex justify-center transition-all duration-300",
-        msg ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+        data ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
       )}
     >
-      {msg && <div className="rounded-lg bg-neutral-900 px-4 py-3 text-sm text-white shadow-lg">{msg}</div>}
+      {data && (
+        <div className={cn("flex items-center rounded-lg bg-neutral-900 pl-4 text-sm text-white shadow-lg", data.action ? "pr-1" : "pr-4")}>
+          <span className="py-3">{data.msg}</span>
+          {data.action && (
+            <button
+              onClick={() => {
+                data.action?.onClick()
+                onDismiss()
+              }}
+              className="pointer-events-auto ml-2 h-11 rounded-md px-3 font-semibold underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              {data.action.label}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

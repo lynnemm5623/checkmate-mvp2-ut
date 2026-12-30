@@ -22,19 +22,19 @@ export function ShiftFields({
         <TimeButton label="종료 시각" target={target} value={shift.end} invalid={!!error} onChange={(end) => onChange({ end })} />
       </div>
       {error && (
-        <p role="alert" className="mt-2 flex gap-1 text-sm text-destructive">
+        <p role="alert" className="mt-1.5 flex gap-1 text-sm text-destructive">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>
       )}
-      <label className="mt-1 flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-sm">
         <input
           type="checkbox"
           className="size-4 accent-neutral-900"
           checked={shift.overnight}
           onChange={(e) => onChange({ overnight: e.target.checked })}
         />
-        자정을 넘겨 다음 날까지 근무해요
+        다음 날까지 근무
       </label>
     </div>
   )
