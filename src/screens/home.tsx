@@ -61,7 +61,7 @@ export function HomeScreen() {
           onClick={() => go("manage")}
           className="group block w-full rounded-xl text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          <Card className="transition-colors group-hover:bg-muted">
+          <Card className="transition-colors duration-fast ease-standard group-hover:bg-muted group-active:bg-muted">
             <CardHeader className="flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-base">
                 <CalendarDays className="size-4" /> 근무 일정
